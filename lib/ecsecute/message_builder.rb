@@ -30,11 +30,11 @@ class MessageBuilder
     )
   end
 
-  def self.build_acknowledge(message_type, sequence_number, message_id)
+  def self.build_acknowledge(message_type, agent_sequence_number, message_id)
     payload = {
       AcknowledgedMessageType: message_type,
       AcknowledgedMessageId: message_id,
-      AcknowledgedMessageSequenceNumber: sequence_number,
+      AcknowledgedMessageSequenceNumber: agent_sequence_number,
       IsSequentialMessage: true
     }
     build_agent_message(
@@ -81,7 +81,7 @@ class MessageBuilder
       header_length: 116,
       message_type: message_type,
       schema_version: 1,
-      created_date: Time.now.to_i,
+      created_date: Time.now.to_i * 1000,
       sequence_number: sequence_number,
       flags: flags,
       message_id: SecureRandom.uuid,
@@ -105,7 +105,7 @@ class MessageBuilder
     put_long(buf, payload[:created_date], 40)
     put_long(buf, payload[:sequence_number], 48)
     put_long(buf, payload[:flags], 56)
-    put_byte_array(buf, payload[:message_id].split('-').join.hex.digits(16).reverse, 64)
+    put_uuid(buf, payload[:message_id], 64)
     put_string(buf, payload[:payload_digest], 80, 32)
     put_int(buf, payload[:payload_type], 112)
     put_int(buf, payload[:payload_length], 116)

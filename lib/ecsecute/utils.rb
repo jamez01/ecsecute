@@ -12,14 +12,27 @@ module Utils
   def put_string(buf, data, offset, max_length = nil)
     if max_length
       data.length.times { |i| buf[offset + i] = data[i] ? data[i].ord : 0 }
-      (max_length - data.length).times { |i| buf[offset + data.length + i] = 32 }
+      (max_length - data.length).times { |i| buf[offset + data.length + i] = 0 }
     else
       data.length.times { |i| buf[offset + i] = data[i] ? data[i].ord : 0 }
     end
   end
-  
+
   def put_byte_array(buf, data, offset)
     data.length.times { |i| buf[offset + i] = data[i] }
+  end
+
+  # Writes a UUID into a 16-byte message field the way the SSM protocol
+  # expects: the least significant 8 bytes first, then the most significant
+  # 8 bytes, each half big-endian. This is the inverse of {#parse_uuid}.
+  #
+  # @param buf [Array<Integer>] message buffer to write into
+  # @param uuid [String] UUID in canonical form, e.g. "00112233-4455-6677-8899-aabbccddeeff"
+  # @param offset [Integer] index in buf where the 16-byte field starts
+  # @return [void]
+  def put_uuid(buf, uuid, offset)
+    bytes = [uuid.delete('-')].pack('H*').bytes
+    put_byte_array(buf, bytes[8, 8] + bytes[0, 8], offset)
   end
 
   def long_to_byte_array(long)

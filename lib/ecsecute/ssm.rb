@@ -10,7 +10,9 @@ require_relative 'utils'
 class SSM
   def initialize(region: 'us-east-1', interactive: true, token:, stream_url:)
     @log = Logger.new("./ssm.log")
-    @message_sequence_number = 1
+    # The agent expects client input to start at sequence 0. Anything higher is
+    # acked but buffered until 0 arrives, so starting at 1 hangs the session.
+    @message_sequence_number = 0
     @region = region
     @interactive = true
     @token = token
@@ -20,11 +22,16 @@ class SSM
     @web_socket_handler.open_socket
   end
 
+  def sequence
+    @message_sequence_number += 1
+    @message_sequence_number - 1
+  end
+
   def handle_message(connection,msg)
   end
 
   def send_init_message(connection, term_options)
-    response = MessageBuilder.build_init_message(term_options, @message_sequence_number)
+    response = MessageBuilder.build_init_message(term_options, sequence)
     @log.debug("Sending init message: #{response}")
     connection.send(response)
   end
@@ -32,14 +39,12 @@ class SSM
   def build_acknowledge(message_type, sequence_number, message_id)
     ack_message = MessageBuilder.build_acknowledge(message_type, sequence_number, message_id)
     @log.debug("Sending ack message: #{ack_message}")
-    @message_sequence_number += 1
     @web_socket_handler.send_message(ack_message)
   end
 
-  def build_input_message(text, sequence_number)
-    input_message = MessageBuilder.build_input_message(text, sequence_number)
+  def build_input_message(text)
+    input_message = MessageBuilder.build_input_message(text, sequence)
     @log.debug("Sending input message: #{input_message}")
-    @message_sequence_number += 1
     @web_socket_handler.send_msg(input_message)
   end
 end

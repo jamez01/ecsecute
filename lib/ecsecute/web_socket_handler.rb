@@ -19,7 +19,9 @@ class WebSocketHandler
 
   def open_socket
     EM.run do
-      @ws = Faye::WebSocket::Client.new(@stream_url)
+      # websocket-driver >= 0.8 hands binary frames over as a String by default.
+      # MessageBuilder works on byte arrays, so ask for the old array format.
+      @ws = Faye::WebSocket::Client.new(@stream_url, nil, binary_data_format: :array)
 
       @ws.on :open do |event|
         puts "Connected to the stream"
@@ -55,7 +57,7 @@ class WebSocketHandler
           if @ws.ready_state == Faye::WebSocket::API::OPEN
             ch = STDIN.read_nonblock(255) rescue nil
             #@input_buffer << ch unless ch.nil? || ch.empty? || ch == "\n"
-            @ssm.build_input_message(ch, @ssm.instance_variable_get(:@message_sequence_number)) unless ch.nil? || ch.empty?
+            @ssm.build_input_message(ch) unless ch.nil? || ch.empty?
               # @ssm.instance_variable_set(:@message_sequence_number, @ss
           else
             puts "Connection not ready"
