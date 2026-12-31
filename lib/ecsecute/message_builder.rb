@@ -7,6 +7,7 @@ class MessageBuilder
 
   ACK_TYPE = 3
   INPUT_TYPE = 1
+  SIZE_TYPE = 3
 
   def self.build_token_message(token)
     {
@@ -16,16 +17,17 @@ class MessageBuilder
     }.to_json
   end
 
-  def self.build_init_message(options, sequence_number)
-    payload = {
-      cols: options[:cols],
-      rows: options[:rows]
-    }
+  # Builds the message that tells the container the terminal's window size.
+  #
+  # @param options [Hash] :cols and :rows of the window
+  # @param sequence_number [Integer] next input sequence number
+  # @return [Hash] agent message
+  def self.build_size_message(options, sequence_number)
     build_agent_message(
-      payload.to_json,
+      { cols: options[:cols], rows: options[:rows] }.to_json,
       "input_stream_data",
       sequence_number,
-      ACK_TYPE,
+      SIZE_TYPE,
       1
     )
   end

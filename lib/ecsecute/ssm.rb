@@ -2,7 +2,6 @@ require 'faye/websocket'
 require 'logger'
 require 'securerandom'
 require 'digest'
-require 'readline'
 require_relative 'web_socket_handler'
 require_relative 'message_builder'
 require_relative 'utils'
@@ -30,10 +29,15 @@ class SSM
   def handle_message(connection,msg)
   end
 
-  def send_init_message(connection, term_options)
-    response = MessageBuilder.build_init_message(term_options, sequence)
-    @log.debug("Sending init message: #{response}")
-    connection.send(response)
+  # Sends the terminal's window size to the container.
+  #
+  # @param rows [Integer] window height in lines
+  # @param cols [Integer] window width in characters
+  # @return [void]
+  def send_size(rows:, cols:)
+    message = MessageBuilder.build_size_message({ rows: rows, cols: cols }, sequence)
+    @log.debug("Sending size message: #{message}")
+    @web_socket_handler.send_msg(message)
   end
 
   def build_acknowledge(message_type, sequence_number, message_id)
@@ -44,7 +48,8 @@ class SSM
 
   def build_input_message(text)
     input_message = MessageBuilder.build_input_message(text, sequence)
-    @log.debug("Sending input message: #{input_message}")
+    # Every keystroke passes through here, passwords included, so log only the length.
+    @log.debug("Sending input message: sequence #{input_message[:sequence_number]}, #{text.bytesize} bytes")
     @web_socket_handler.send_msg(input_message)
   end
 end
