@@ -4,6 +4,8 @@ require 'pp'
 require_relative '../command'
 require 'aws-sdk-ecs'
 require 'ecsecute/errors'
+require 'ecsecute/ssm'
+
 module Ecsecute
   module Commands
     class Exec < Ecsecute::Command
@@ -65,6 +67,25 @@ module Ecsecute
         return clusters.first if clusters.count == 1
         
         @cluster = prompt.select('Select cluster', clusters)
+      end
+
+      def execute_api(input: $stdin, output: $stdout)
+        validate!
+        response = @client.execute_command(cluster: cluster, 
+                                           task: task, 
+                                           container: container, 
+                                           command: @command, 
+                                           interactive: @interactive)
+        session = response.session
+        stream = session.stream_url
+        token = session.token_value
+        output.puts "Executing " \
+          + "#{pastel.green(@command)} " \
+          + "on cluster: #{@pastel.green(cluster)}, " \
+          + "task: #{pastel.green(task)}, " \
+          + "container: #{pastel.green(container)}"
+        output.puts "Stream URL: #{stream}"
+        @ssm_sesion = SSM.new(region: region, interactive: @interactive, token: token, stream_url: stream)
       end
 
       def execute(input: $stdin, output: $stdout)

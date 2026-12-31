@@ -8,3 +8,7 @@
 
 # rspec failure tracking
 .rspec_status
+
+# local session logs and built gems
+/*.log
+/*.gem

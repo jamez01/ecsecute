@@ -10,9 +10,9 @@ Gem::Specification.new do |spec|
   spec.authors       = ["James Paterni"]
   spec.email         = ["james@ruby-code.com"]
 
-  spec.summary       = %q{Write a short summary, because RubyGems requires one.}
-  spec.description   = %q{Write a longer description or delete this line.}
- # spec.homepage      = "https://github.com/jamez01"
+  spec.summary       = %q{Helper to execute commands on ECS containers.}
+  spec.description   = %q{Interactively find an AWS ECS cluster, task and container, then run a command or open a shell in it.}
+  spec.homepage      = "https://github.com/jamez01/ecsecute"
 
   # Prevent pushing this gem to RubyGems.org. To allow pushes either set the 'allowed_push_host'
   # to allow pushing to a single host or delete this section to allow pushing to any host.
@@ -30,7 +30,7 @@ Gem::Specification.new do |spec|
   # Specify which files should be added to the gem when it is released.
   # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
   spec.files         = Dir.chdir(File.expand_path('..', __FILE__)) do
-    `git ls-files -z`.split("\x0").reject { |f| f.match(%r{^(test|spec|features)/}) }
+    `git ls-files -z`.split("\x0").reject { |f| f.match(%r{^(test|spec|features|pkg)/|^CLAUDE\.md$}) }
   end
   spec.bindir        = "exe"
   spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
@@ -57,8 +57,11 @@ Gem::Specification.new do |spec|
   spec.add_dependency "tty-tree", "~> 0.3"
   spec.add_dependency "tty-which", "~> 0.4"
   spec.add_dependency "pastel", "~> 0.7.2"
-  spec.add_dependency "thor", "~> 0.20.0"
+  spec.add_dependency "thor", "~> 1.3"
   spec.add_dependency "aws-sdk-ecs", "~> 1.128.0" 
+  spec.add_dependency "websocket-client-simple", "~> 0.8.0"
+  spec.add_dependency "faye-websocket", "~> 0.12"
+  spec.add_dependency "eventmachine", "~> 1.2"
   spec.add_development_dependency "bundler", "~> 1.17"
   spec.add_development_dependency "rake", "~> 10.0"
   spec.add_development_dependency "rspec", "~> 3.0"
